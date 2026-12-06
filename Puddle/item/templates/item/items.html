@@ -1,0 +1,81 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Browse{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+  <h1 class="font-display text-h2 text-ink md:text-h1">Browse</h1>
+  <p class="text-sm text-muted">{{ result_count }} item{{ result_count|pluralize }}</p>
+</div>
+
+{% if active_filters %}
+  <ul class="mt-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
+    {% for filter in active_filters %}
+      <li>
+        <a href="{{ filter.url }}" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper-raised px-3 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-forest/40 hover:text-ink" aria-label="Remove filter: {{ filter.label }}">
+          {{ filter.label }}
+          <span aria-hidden="true">&times;</span>
+        </a>
+      </li>
+    {% endfor %}
+    <li><a href="{% url 'item:items' %}" class="px-1 text-xs font-medium text-forest underline underline-offset-2 hover:text-forest-hover">Clear all</a></li>
+  </ul>
+{% endif %}
+
+<div class="mt-6 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">
+  <aside class="card sticky top-24 hidden p-5 lg:block" aria-labelledby="filters-heading">
+    <h2 id="filters-heading" class="mb-4 font-medium text-ink">Filters</h2>
+    {% include "item/_filters.html" with form=form %}
+  </aside>
+
+  <details data-persist class="card group mb-5 lg:hidden">
+    <summary class="flex cursor-pointer list-none items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+      <span>Filters{% if active_filters %} ({{ active_filters|length }} active){% endif %}</span>
+      <svg class="h-4 w-4 text-muted transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+    </summary>
+    <div class="border-t border-line p-4">
+      {% include "item/_filters.html" with form=mobile_form %}
+    </div>
+  </details>
+
+  <section aria-label="Results">
+    {% if page_obj.object_list %}
+      <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+        {% for item in page_obj %}
+          <li>{% include "components/_item_card.html" %}</li>
+        {% endfor %}
+      </ul>
+
+      {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-8 flex items-center justify-between gap-3" aria-label="Pagination">
+          {% if page_obj.has_previous %}
+            <a href="{% querystring page=page_obj.previous_page_number %}" class="btn btn-secondary" rel="prev">Previous</a>
+          {% else %}
+            <span class="btn btn-secondary pointer-events-none opacity-50" aria-disabled="true">Previous</span>
+          {% endif %}
+          <p class="text-sm text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+          {% if page_obj.has_next %}
+            <a href="{% querystring page=page_obj.next_page_number %}" class="btn btn-secondary" rel="next">Next</a>
+          {% else %}
+            <span class="btn btn-secondary pointer-events-none opacity-50" aria-disabled="true">Next</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        {% if active_filters %}
+          <p class="font-display text-h3 text-ink">No items match these filters</p>
+          <p class="mt-2 text-sm text-muted">Try a different keyword or widen the price range.</p>
+          <a href="{% url 'item:items' %}" class="btn btn-primary mt-6">Clear all</a>
+        {% else %}
+          <p class="font-display text-h3 text-ink">Nothing listed yet</p>
+          <p class="mt-2 text-sm text-muted">New listings show up here as soon as they are posted.</p>
+          <a href="{% url 'item:new' %}" class="btn btn-primary mt-6">Start selling</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

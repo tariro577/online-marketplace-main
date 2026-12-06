@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+@source "../../**/*.html";
+@source "../../**/*.py";
+@source "../../static_src/js/**/*.js";
+
+@theme {
+  --color-paper: #f6f1e8;
+  --color-paper-raised: #fbf8f2;
+  --color-ink: #171512;
+  --color-ink-secondary: #3a362f;
+  --color-muted: #6f6a61;
+  --color-line: #ded7cb;
+  --color-forest: #1e3a32;
+  --color-forest-hover: #2c5247;
+  --color-coral: #e15b3d;
+  --color-coral-hover: #c94a2f;
+  --color-success: #2f6b4f;
+  --color-warning: #b7791f;
+  --color-danger: #b23a2e;
+
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --text-display: 4rem;
+  --text-display--line-height: 1.05;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 1.1;
+  --text-h2: 2rem;
+  --text-h2--line-height: 1.15;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.25;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-coral/20 text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-forest/30 ring-offset-2 ring-offset-paper;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-forest focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-paper;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/30 focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-forest text-paper hover:bg-forest-hover;
+  }
+
+  .btn-accent {
+    @apply bg-coral text-paper hover:bg-coral-hover;
+  }
+
+  .btn-secondary {
+    @apply border border-line bg-transparent text-ink hover:border-forest/40 hover:bg-paper-raised;
+  }
+
+  .btn-ghost {
+    @apply text-ink-secondary hover:bg-paper-raised hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-paper hover:bg-danger/90;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-5 py-3 text-base;
+  }
+
+  .btn-icon {
+    @apply h-10 w-10 p-0;
+  }
+
+  .field {
+    @apply space-y-1.5;
+  }
+
+  .field-label {
+    @apply block text-sm font-medium text-ink;
+  }
+
+  .field-required {
+    @apply ml-0.5 text-coral;
+  }
+
+  .field-help {
+    @apply text-xs leading-relaxed text-muted;
+  }
+
+  .field-error {
+    @apply space-y-1 text-xs font-medium text-danger;
+  }
+
+  .field-control {
+    @apply relative;
+  }
+
+  .input,
+  .select,
+  .textarea,
+  .file-input {
+    @apply w-full rounded-xl border border-line bg-paper-raised px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition focus:border-forest focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .textarea {
+    @apply min-h-28 resize-y;
+  }
+
+  .checkbox {
+    @apply h-4 w-4 rounded border-line text-forest;
+  }
+
+  .file-input {
+    @apply cursor-pointer file:mr-3 file:rounded-lg file:border-0 file:bg-forest file:px-3 file:py-2 file:text-xs file:font-medium file:text-paper hover:file:bg-forest-hover;
+  }
+
+  .field-password .input {
+    @apply pr-16;
+  }
+
+  .field-toggle {
+    @apply absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition hover:bg-paper hover:text-ink;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-paper-raised;
+  }
+
+  .card-hover {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-forest/25 hover:shadow-[0_8px_24px_rgba(23,21,18,0.06)];
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .badge-success {
+    @apply bg-success/10 text-success;
+  }
+
+  .badge-warning {
+    @apply bg-warning/10 text-warning;
+  }
+
+  .badge-danger {
+    @apply bg-danger/10 text-danger;
+  }
+
+  .badge-neutral {
+    @apply bg-paper text-muted;
+  }
+
+  .avatar {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full bg-forest text-xs font-semibold text-paper;
+  }
+
+  .toast {
+    @apply flex items-start justify-between gap-4 rounded-xl border px-4 py-3 shadow-[0_8px_24px_rgba(23,21,18,0.08)];
+  }
+
+  .toast-success {
+    @apply border-success/20 bg-success/10 text-success;
+  }
+
+  .toast-error {
+    @apply border-danger/20 bg-danger/10 text-danger;
+  }
+
+  .toast-info {
+    @apply border-line bg-paper-raised text-ink-secondary;
+  }
+
+  .empty-state {
+    @apply rounded-2xl border border-dashed border-line bg-paper-raised px-6 py-12 text-center;
+  }
+
+  .nav-link {
+    @apply rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition hover:bg-paper-raised hover:text-ink;
+  }
+
+  .nav-icon {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-secondary transition hover:bg-paper-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/20;
+  }
+
+  .nav-cart {
+    @apply inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-ink-secondary transition hover:bg-paper-raised hover:text-ink;
+  }
+
+  .menu-item {
+    @apply flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-secondary transition hover:bg-paper hover:text-ink;
+  }
+
+  .mobile-tab {
+    @apply flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-muted transition hover:text-ink;
+  }
+
+  .mobile-tab[aria-current="page"] {
+    @apply text-forest;
+  }
+}

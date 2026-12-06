@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %}
+{% load ui %}
+
+{% block title %}Report this listing{% endblock %}
+
+{% block content %}
+<div class="mx-auto my-12 max-w-2xl rounded-2xl border border-line bg-paper-raised p-8 shadow-sm">
+  <h1 class="font-display text-3xl text-ink">Report this listing</h1>
+  <p class="mt-1 break-words text-sm text-muted">{{ item.name }}</p>
+
+  <form method="post" action="." class="mt-6 space-y-4">
+    {% csrf_token %}
+    {% for field in form %}{% field field %}{% endfor %}
+
+    {% if form.non_field_errors %}
+      <div class="rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="flex gap-3">
+      <button type="submit" class="btn btn-primary flex-1">Send report</button>
+      <a href="{% url 'item:detail' item.id %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Inbox{% endblock %}
+
+{% block content %}
+<h1 class="font-display text-h2 text-ink md:text-h1">Inbox</h1>
+
+{% if conversations %}
+  <ul class="mt-6 max-w-3xl space-y-3">
+    {% for conversation in conversations %}
+      <li>
+        <a href="{% url 'conversation:detail' conversation.id %}" class="card card-hover flex items-center gap-4 p-4">
+          <img src="{{ conversation.item.image_url }}" alt="" class="h-14 w-14 shrink-0 rounded-xl bg-paper {% if conversation.item.image %}object-cover{% else %}object-contain p-2{% endif %}">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-baseline justify-between gap-3">
+              <p class="truncate font-medium text-ink">{% for member in conversation.members.all %}{% if member.id != request.user.id %}{{ member.username }}{% endif %}{% endfor %}</p>
+              <time datetime="{{ conversation.modified_at|date:'c' }}" class="shrink-0 text-xs text-muted">{{ conversation.modified_at|date:"M j, Y g:i A" }}</time>
+            </div>
+            <p class="truncate text-sm text-ink-secondary">{{ conversation.item.name }}</p>
+            <p class="mt-1 truncate text-sm text-muted">
+              {% if conversation.latest_message %}{{ conversation.latest_message.content|truncatechars:80 }}{% else %}No messages yet{% endif %}
+            </p>
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty-state mt-6">
+    <p class="font-display text-h3 text-ink">No conversations yet</p>
+    <p class="mt-2 text-sm text-muted">Message a seller from any listing and the conversation will show up here.</p>
+    <a href="{% url 'item:items' %}" class="btn btn-primary mt-6">Browse items</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <h1 class="font-display text-h2 text-ink md:text-h1">Notifications</h1>
+  {% if has_unread %}
+    <form action="{% url 'notification:mark_all_read' %}" method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary btn-sm">Mark all as read</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if notifications %}
+  <ul class="mt-6 max-w-3xl space-y-3">
+    {% for notification in notifications %}
+      <li class="card flex flex-wrap items-center justify-between gap-3 p-4{% if not notification.is_read %} border-l-4 border-l-forest{% endif %}">
+        <div class="flex min-w-0 flex-1 items-start gap-3">
+          {% if not notification.is_read %}<span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-forest" aria-hidden="true"></span>{% endif %}
+          <div class="min-w-0">
+            <p class="break-words text-sm {% if not notification.is_read %}font-semibold text-ink{% else %}text-ink-secondary{% endif %}">
+              {% if not notification.is_read %}<span class="sr-only">Unread: </span>{% endif %}
+              {% if notification.kind == "message" %}
+                {% if notification.actor %}{{ notification.actor.username }}{% else %}Someone{% endif %} sent you a message about {{ notification.conversation.item.name }}
+              {% elif notification.kind == "order_paid" %}
+                Your order #{{ notification.order.id }} has been paid.
+              {% else %}
+                Order #{{ notification.order.id }} for your item has been paid.
+              {% endif %}
+            </p>
+            <time datetime="{{ notification.updated_at|date:'c' }}" class="mt-1 block text-xs text-muted">{{ notification.updated_at|date:"M j, Y g:i A" }}</time>
+          </div>
+        </div>
+        <form action="{% url 'notification:open' notification.id %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm">Open<span class="sr-only"> {% if notification.kind == "message" %}message{% elif notification.kind == "order_paid" %}order{% else %}sale{% endif %} notification</span></button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty-state mt-6">
+    <p class="font-display text-h3 text-ink">You're all caught up.</p>
+    <p class="mt-2 text-sm text-muted">New messages and order updates will show up here.</p>
+    <a href="{% url 'item:items' %}" class="btn btn-primary mt-6">Browse items</a>
+  </div>
+{% endif %}
+{% endblock %}

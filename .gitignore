@@ -1,0 +1,13 @@
+.venv/
+node_modules/
+media/
+__pycache__
+db.sqlite3
+.env
+data/
+static/
+uwsgi_app.sock
+
+# Local-only TLS private key - never commit this. alizon.crt (public) stays
+# tracked so the pair is easy to regenerate; see README for how.
+Puddle/ssl/alizon.key

@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+{% load ui %}
+
+{% block title %}Pay for your order{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <h1 class="font-display text-h2 text-ink md:text-h1">Pay for your order</h1>
+  <p class="mt-1 text-sm text-muted">Check your order, then pay securely with Stripe.</p>
+
+  {% if payment_error %}
+    <div class="mt-6 rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger" role="alert">
+      <p>{{ payment_error }}</p>
+    </div>
+  {% endif %}
+
+  <section class="card mt-6 p-6 shadow-sm" aria-labelledby="order-summary-heading">
+    <h2 id="order-summary-heading" class="font-display text-2xl text-ink">Order #{{ order.id }}</h2>
+
+    <ul class="mt-4 divide-y divide-line border-t border-line">
+      {% for item in order.items.all %}
+        <li class="flex items-center gap-4 py-3">
+          <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="h-14 w-14 shrink-0 rounded-lg border border-line bg-paper {% if item.product.image %}object-cover{% else %}object-contain p-2{% endif %}">
+          <div class="min-w-0 flex-1">
+            <p class="break-words text-sm font-medium text-ink">{{ item.product.name }}</p>
+            <p class="mt-0.5 text-sm text-muted">{{ item.quantity }} &times; {{ item.price|money }}</p>
+          </div>
+          <span class="shrink-0 text-sm font-semibold text-ink">{{ item.get_cost|money }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="flex items-center justify-between border-t border-line pt-4">
+      <span class="text-sm font-medium text-muted">Total</span>
+      <span class="font-display text-2xl text-forest">{{ order.get_total_cost|money }}</span>
+    </div>
+
+    <form action="{% url 'payment:process' %}" method="post" class="mt-6">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-accent btn-lg w-full">Pay now</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

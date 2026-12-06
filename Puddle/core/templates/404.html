@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<div class="empty-state mx-auto max-w-xl">
+  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Error 404</p>
+  <h1 class="mt-2 font-display text-h2 text-ink md:text-h1">Page not found</h1>
+  <p class="mt-3 text-sm text-ink-secondary">This page doesn't exist or isn't available to you.</p>
+  <div class="mt-6 flex flex-wrap justify-center gap-3">
+    <a href="{% url 'core:index' %}" class="btn btn-primary">Home</a>
+    <a href="{% url 'item:items' %}" class="btn btn-secondary">Browse items</a>
+  </div>
+</div>
+{% endblock %}

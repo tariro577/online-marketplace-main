@@ -1,0 +1,83 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Good things, moving on{% endblock %}
+
+{% block content %}
+<section class="py-8 md:py-14">
+  <div class="max-w-3xl">
+    <h1 class="font-display text-[2.75rem] leading-[1.05] text-ink md:text-display">Good things, moving on.</h1>
+    <p class="mt-4 max-w-xl text-base leading-relaxed text-ink-secondary md:text-lg">Buy and sell pre-loved things with people nearby, chat before you commit, and pay securely.</p>
+
+    <form action="{% url 'item:items' %}" method="get" role="search" class="mt-8 flex max-w-xl gap-2">
+      <label for="hero-search" class="sr-only">Search listings</label>
+      <input id="hero-search" name="query" type="search" placeholder="Search for a bike, a chair, a camera" autocomplete="off" class="input">
+      <button type="submit" class="btn btn-primary shrink-0">Search</button>
+    </form>
+
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="{% url 'item:items' %}" class="btn btn-primary btn-lg">Browse all</a>
+      <a href="{% url 'item:new' %}" class="btn btn-secondary btn-lg">Start selling</a>
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="mt-6 md:mt-10" aria-labelledby="categories-heading">
+  <h2 id="categories-heading" class="font-display text-h3 text-ink md:text-h2">Shop by category</h2>
+  <ul class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+    {% for category in categories %}
+      <li>
+        <a href="{% url 'item:items' %}?category={{ category.id }}" class="card card-hover block h-full p-4 sm:p-5">
+          <span class="block truncate font-medium text-ink">{{ category.name }}</span>
+          <span class="mt-1 block text-sm text-muted">{{ category.available_count }} item{{ category.available_count|pluralize }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="mt-12 md:mt-16" aria-labelledby="latest-heading">
+  <div class="flex items-end justify-between gap-4">
+    <h2 id="latest-heading" class="font-display text-h3 text-ink md:text-h2">Latest listings</h2>
+    {% if items %}
+      <a href="{% url 'item:items' %}" class="btn btn-ghost btn-sm">View all</a>
+    {% endif %}
+  </div>
+
+  {% if items %}
+    <ul class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+      {% for item in items %}
+        <li>{% include "components/_item_card.html" %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state mt-5">
+      <p class="font-display text-h3 text-ink">Nothing listed yet</p>
+      <p class="mt-2 text-sm text-muted">Be the first to give something a second life.</p>
+      <a href="{% url 'item:new' %}" class="btn btn-primary mt-6">Start selling</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="mt-12 md:mt-16" aria-labelledby="how-heading">
+  <h2 id="how-heading" class="font-display text-h3 text-ink md:text-h2">How it works</h2>
+  <ol class="mt-5 grid gap-3 md:grid-cols-3 md:gap-4">
+    <li class="card p-5">
+      <span class="font-display text-h3 text-coral-hover" aria-hidden="true">1</span>
+      <h3 class="mt-2 font-medium text-ink">List an item</h3>
+      <p class="mt-1 text-sm leading-relaxed text-muted">Add a photo, a short description, and your price. It goes live right away.</p>
+    </li>
+    <li class="card p-5">
+      <span class="font-display text-h3 text-coral-hover" aria-hidden="true">2</span>
+      <h3 class="mt-2 font-medium text-ink">Chat it through</h3>
+      <p class="mt-1 text-sm leading-relaxed text-muted">Message the buyer or seller in real time to ask questions and agree on details.</p>
+    </li>
+    <li class="card p-5">
+      <span class="font-display text-h3 text-coral-hover" aria-hidden="true">3</span>
+      <h3 class="mt-2 font-medium text-ink">Pay and get paid</h3>
+      <p class="mt-1 text-sm leading-relaxed text-muted">Buyers check out with Stripe, and sellers receive payouts to their own account.</p>
+    </li>
+  </ol>
+</section>
+{% endblock %}

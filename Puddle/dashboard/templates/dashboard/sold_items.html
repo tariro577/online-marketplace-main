@@ -1,0 +1,77 @@
+{% extends 'core/base.html' %}
+{% load ui %}
+
+{% block title %}Sold items{% endblock %}
+
+{% block content %}
+<a href="{% url 'dashboard:index' %}" class="inline-flex items-center gap-1 text-sm font-medium text-forest hover:underline"><span aria-hidden="true">&larr;</span> Back to dashboard</a>
+<h1 class="mt-3 font-display text-h2 text-ink md:text-h1">Sold items</h1>
+
+{% if orders %}
+  <div class="mt-6 space-y-4">
+    {% for order in orders %}
+      <article class="card p-5 sm:p-6" aria-labelledby="order-{{ order.id }}-heading">
+        <header class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="order-{{ order.id }}-heading" class="font-display text-h3 text-ink">Order #{{ order.id }}</h2>
+            <p class="mt-0.5 text-sm text-muted"><time datetime="{{ order.created|date:'c' }}">{{ order.created|date:"M j, Y" }}</time></p>
+          </div>
+          {% if order.paid %}
+            <span class="badge badge-success">Paid</span>
+          {% else %}
+            <span class="badge badge-neutral">Pending</span>
+          {% endif %}
+        </header>
+
+        <ul class="mt-4 divide-y divide-line border-t border-line">
+          {% for item in order.items.all %}
+            <li class="flex items-start justify-between gap-4 py-3 text-sm">
+              <span class="min-w-0 break-words text-ink-secondary">{{ item.product.name }}, {{ item.quantity }} &times; {{ item.price|money }}</span>
+              <span class="shrink-0 font-medium text-ink">{{ item.get_cost|money }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% with payout=order.my_payouts.0 %}
+          <dl class="space-y-2 border-t border-line pt-4 text-sm">
+            {% if payout %}
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted">Gross</dt>
+                <dd class="text-ink">{{ payout.gross_dollars|money }}</dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted">Platform fee (10%)</dt>
+                <dd class="text-ink">&minus;{{ payout.fee_dollars|money }}</dd>
+              </div>
+              <div class="flex justify-between gap-4 font-semibold">
+                <dt class="text-ink">Net payout</dt>
+                <dd class="text-forest">{{ payout.amount_dollars|money }}</dd>
+              </div>
+            {% endif %}
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-muted">Payout</dt>
+              <dd>
+                {% if not payout %}
+                  <span aria-hidden="true">&mdash;</span><span class="sr-only">No payout yet</span>
+                {% elif payout.status == 'paid' %}
+                  <span class="badge badge-success">Paid out</span>
+                {% elif payout.status == 'failed' %}
+                  <span class="badge badge-danger">Payout failed, we're looking into it</span>
+                {% else %}
+                  <span class="badge badge-neutral">Payout pending</span>
+                {% endif %}
+              </dd>
+            </div>
+          </dl>
+        {% endwith %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state mt-6">
+    <p class="font-display text-h3 text-ink">No sales yet</p>
+    <p class="mt-2 text-sm text-muted">When a buyer orders one of your listings, it will show up here.</p>
+    <a href="{% url 'item:new' %}" class="btn btn-primary mt-6">New listing</a>
+  </div>
+{% endif %}
+{% endblock %}

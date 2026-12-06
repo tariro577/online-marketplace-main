@@ -1,0 +1,49 @@
+# Ignore Python cache and bytecode files
+*.pyc
+*.pyo
+__pycache__/
+
+# Ignore virtual environment directories
+.venv/
+env/
+venv/
+
+# Ignore environment and configuration files
+.env
+*.env
+.env.*
+
+# Ignore log files
+*.log
+
+# Ignore development artifacts
+*.bak
+*.swp
+*.tmp
+*.sqlite3
+.DS_Store
+
+# Ignore editor and IDE settings
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Ignore build and node-related files
+build/
+dist/
+node_modules/
+staticfiles/
+media/
+
+# Ignore database dumps
+*.sql
+*.sql.gz
+
+# Ignore test cache
+.pytest_cache/
+coverage/
+htmlcov/
+
+# Ignore Docker-related files
+docker-compose.override.yml

@@ -1,0 +1,120 @@
+{% extends 'core/base.html' %}
+{% load ui %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 md:grid-cols-2 md:gap-10">
+  <div class="card self-start overflow-hidden">
+    <img src="{{ item.image_url }}" alt="{{ item.name }}" class="aspect-square w-full {% if item.image %}object-cover{% else %}object-contain p-16{% endif %}">
+  </div>
+
+  <div class="min-w-0">
+    <a href="{% url 'item:items' %}?category={{ item.category.id }}" class="text-sm font-medium text-forest underline-offset-2 hover:underline">{{ item.category.name }}</a>
+    <h1 class="mt-2 break-words font-display text-h2 text-ink md:text-h1">{{ item.name }}</h1>
+    <div class="mt-3 flex items-center gap-3">
+      <p class="text-2xl font-semibold text-ink">{{ item.price|money }}</p>
+      {% if item.is_sold %}<span class="badge bg-ink text-paper">Sold</span>{% endif %}
+    </div>
+
+    {% if item.description %}
+      <div class="mt-6">
+        <h2 class="text-sm font-medium text-ink">About this item</h2>
+        <p class="mt-2 break-words text-sm leading-relaxed text-ink-secondary">{{ item.description|linebreaksbr }}</p>
+      </div>
+    {% endif %}
+
+    <div class="mt-6 space-y-3">
+      {% if not item.is_visible %}
+        {# Only the seller and staff get this far; buyers get a 404. #}
+        <p class="rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger">
+          {% if item.is_removed %}
+            This listing was removed by Passage moderators and is hidden from buyers.
+          {% else %}
+            This seller's account is suspended, so this listing is hidden from buyers.
+          {% endif %}
+        </p>
+      {% elif request.user == item.created_by %}
+        <div class="card p-4">
+          <p class="text-sm font-medium text-ink">This is your listing</p>
+          <div class="mt-3 flex gap-2">
+            <a href="{% url 'item:edit' item.id %}" class="btn btn-secondary">Edit</a>
+            <a href="{% url 'item:delete' item.id %}" class="btn btn-danger">Delete</a>
+          </div>
+        </div>
+      {% else %}
+        {% if item.is_sold %}
+          <p class="rounded-xl border border-line bg-paper-raised p-4 text-sm text-ink-secondary">This item has been sold.</p>
+        {% elif not seller_can_accept_payments %}
+          <p class="rounded-xl border border-line bg-paper-raised p-4 text-sm text-ink-secondary">This seller isn't accepting payments yet</p>
+        {% else %}
+          <form action="{% url 'cart:cart_add' item.id %}" method="post" class="flex items-end gap-3">
+            {% csrf_token %}
+            <div class="w-24 shrink-0">
+              <label for="{{ cart_item_form.quantity.id_for_label }}" class="field-label mb-1.5">Quantity</label>
+              {{ cart_item_form.quantity }}
+            </div>
+            <button type="submit" class="btn btn-primary flex-1 border border-transparent">Add to cart</button>
+          </form>
+        {% endif %}
+
+        <div class="grid gap-3 {% if request.user.is_authenticated %}grid-cols-2{% endif %}">
+          <a href="{% url 'conversation:new' item.id %}" class="btn btn-secondary">Message seller</a>
+          {% if request.user.is_authenticated %}
+            <form action="{% url 'favorite:toggle' item.id %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-secondary w-full" aria-pressed="{% if is_favorited %}true{% else %}false{% endif %}">
+                <svg class="h-4 w-4 {% if is_favorited %}text-coral-hover{% endif %}" viewBox="0 0 24 24" fill="{% if is_favorited %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"></path>
+                </svg>
+                {% if is_favorited %}Saved{% else %}Save{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+
+        {% if can_review %}
+          <a href="{% url 'review:new' item.id %}" class="btn btn-ghost btn-sm">Rate seller</a>
+        {% elif existing_review %}
+          <p class="text-sm text-muted">You rated this seller: {{ existing_review.rating }}/5</p>
+        {% endif %}
+
+        <a href="{% url 'moderation:report' item.id %}" class="btn btn-ghost btn-sm">Report listing</a>
+      {% endif %}
+    </div>
+
+    <section class="card mt-6 p-5" aria-labelledby="seller-heading">
+      <h2 id="seller-heading" class="text-xs font-medium uppercase tracking-wide text-muted">Seller</h2>
+      <div class="mt-3 flex items-center gap-3">
+        <span class="avatar h-11 w-11 shrink-0 text-sm" aria-hidden="true">{{ item.created_by.username|initials }}</span>
+        <div class="min-w-0">
+          <p class="truncate font-medium text-ink">{{ item.created_by.username }}</p>
+          <p class="text-sm text-ink-secondary">
+            {% if seller_rating.count %}
+              <span class="text-coral-hover" aria-hidden="true">&#9733;</span>
+              {{ seller_rating.avg|floatformat:1 }} ({{ seller_rating.count }} review{{ seller_rating.count|pluralize }})
+            {% else %}
+              No reviews yet
+            {% endif %}
+          </p>
+        </div>
+      </div>
+      <div class="mt-4 space-y-1 border-t border-line pt-4 text-sm text-muted">
+        <p>Member since {{ item.created_by.date_joined|date:"F Y" }}</p>
+        <p>{{ seller_listing_count }} available listing{{ seller_listing_count|pluralize }}</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+{% if related_items %}
+  <section class="mt-12 md:mt-16" aria-labelledby="related-heading">
+    <h2 id="related-heading" class="font-display text-h3 text-ink md:text-h2">More in {{ item.category.name }}</h2>
+    <ul class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+      {% for item in related_items %}
+        <li>{% include "components/_item_card.html" %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+{% load ui %}
+
+{% block title %}My orders{% endblock %}
+
+{% block content %}
+<h1 class="font-display text-h2 text-ink md:text-h1">My orders</h1>
+
+{% if orders %}
+  <div class="mt-6 space-y-4">
+    {% for order in orders %}
+      <article class="card p-5 sm:p-6" aria-labelledby="order-{{ order.id }}-heading">
+        <header class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="order-{{ order.id }}-heading" class="font-display text-h3 text-ink">Order #{{ order.id }}</h2>
+            <p class="mt-0.5 text-sm text-muted"><time datetime="{{ order.created|date:'c' }}">{{ order.created|date:"M j, Y" }}</time></p>
+          </div>
+          {% if order.paid %}
+            <span class="badge badge-success">Paid</span>
+          {% else %}
+            <span class="badge badge-neutral">Pending</span>
+          {% endif %}
+        </header>
+
+        <ul class="mt-4 divide-y divide-line border-t border-line">
+          {% for item in order.items.all %}
+            <li class="flex items-start justify-between gap-4 py-3 text-sm">
+              <span class="min-w-0 break-words text-ink-secondary">{{ item.product.name }}, {{ item.quantity }} &times; {{ item.price|money }}</span>
+              <span class="shrink-0 font-medium text-ink">{{ item.get_cost|money }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="flex items-center justify-between border-t border-line pt-4">
+          <span class="text-sm font-medium text-muted">Total</span>
+          <span class="font-display text-2xl text-forest">{{ order.get_total_cost|money }}</span>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state mt-6">
+    <p class="font-display text-h3 text-ink">No orders yet</p>
+    <p class="mt-2 text-sm text-muted">When you buy something, it will show up here.</p>
+    <a href="{% url 'item:items' %}" class="btn btn-primary mt-6">Browse items</a>
+  </div>
+{% endif %}
+{% endblock %}

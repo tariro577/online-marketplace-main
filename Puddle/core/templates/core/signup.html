@@ -1,0 +1,32 @@
+{% extends 'core/base.html' %}
+{% load ui %}
+
+{% block title %}Sign up{% endblock %}
+
+{% block content %}
+<div class="mx-auto my-12 max-w-lg rounded-2xl border border-line bg-paper-raised p-8 shadow-sm">
+  <h1 class="font-display text-h2 text-ink md:text-h1">Create your account</h1>
+  <p class="mt-1 text-sm text-muted">Join Passage to buy and sell good things.</p>
+
+  <form method="post" action="." class="mt-6 space-y-4">
+    {% csrf_token %}
+    {% field form.username force_invalid=form.non_field_errors described_by="signup-error" %}
+    {% field form.email force_invalid=form.non_field_errors described_by="signup-error" %}
+    {% field form.password1 force_invalid=form.non_field_errors described_by="signup-error" %}
+    {% field form.password2 force_invalid=form.non_field_errors described_by="signup-error" %}
+
+    {% if form.non_field_errors %}
+      <div id="signup-error" class="rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary w-full">Create account</button>
+  </form>
+
+  <p class="mt-6 text-center text-sm text-muted">
+    Already have an account?
+    <a href="{% url 'core:login' %}" class="font-medium text-forest hover:underline">Log in</a>
+  </p>
+</div>
+{% endblock %}

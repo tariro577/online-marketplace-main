@@ -1,0 +1,30 @@
+{% extends 'core/base.html' %}
+{% load ui %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="mx-auto my-12 max-w-md rounded-2xl border border-line bg-paper-raised p-8 shadow-sm">
+  <h1 class="font-display text-h2 text-ink md:text-h1">Log in</h1>
+  <p class="mt-1 text-sm text-muted">Welcome back to Passage.</p>
+
+  <form method="post" action="." class="mt-6 space-y-4">
+    {% csrf_token %}
+    {% field form.username force_invalid=form.non_field_errors described_by="login-error" %}
+    {% field form.password force_invalid=form.non_field_errors described_by="login-error" %}
+
+    {% if form.non_field_errors %}
+      <div id="login-error" class="rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary w-full">Log in</button>
+  </form>
+
+  <p class="mt-6 text-center text-sm text-muted">
+    Don't have an account?
+    <a href="{% url 'core:signup' %}" class="font-medium text-forest hover:underline">Sign up</a>
+  </p>
+</div>
+{% endblock %}

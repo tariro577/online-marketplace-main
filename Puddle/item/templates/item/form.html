@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+{% load ui %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto my-12 max-w-2xl rounded-2xl border border-line bg-paper-raised p-8 shadow-sm">
+  <h1 class="font-display text-3xl text-ink">{{ title }}</h1>
+  <p class="mt-1 text-sm text-muted">
+    {% if title == "New Item" %}Add a photo, a clear description, and a fair price.{% else %}Keep your listing accurate and up to date.{% endif %}
+  </p>
+
+  <form method="post" action="." enctype="multipart/form-data" class="mt-6 space-y-4">
+    {% csrf_token %}
+    {% for field in form %}{% field field %}{% endfor %}
+
+    {% if form.non_field_errors %}
+      <div class="rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary w-full">{% if title == "New Item" %}Publish listing{% else %}Save changes{% endif %}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% if messages %}
+  <div class="pointer-events-none fixed inset-x-0 top-20 z-[60] mx-auto flex max-w-[1200px] flex-col gap-2 px-4 md:px-6" aria-live="polite">
+    {% for message in messages %}
+      <div class="pointer-events-auto toast {% if 'error' in message.tags %}toast-error{% elif 'success' in message.tags %}toast-success{% else %}toast-info{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">
+        <p class="text-sm leading-relaxed">{{ message }}</p>
+        <button type="button" class="-mr-1 -mt-1 rounded-md p-1 opacity-70 transition hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/30" data-toast-close aria-label="Dismiss notification">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

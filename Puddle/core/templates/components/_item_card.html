@@ -1,0 +1,17 @@
+{% load ui %}
+<a href="{% url 'item:detail' item.id %}" class="card card-hover block overflow-hidden">
+  <div class="relative aspect-square border-b border-line bg-paper">
+    <img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy" class="h-full w-full {% if item.image %}object-cover{% else %}object-contain p-10{% endif %}">
+    {% if item.is_sold %}
+      <span class="badge absolute left-3 top-3 bg-ink text-paper">Sold</span>
+    {% endif %}
+  </div>
+  <div class="p-3 sm:p-4">
+    <p class="truncate text-sm font-medium text-ink">{{ item.name }}</p>
+    <p class="mt-1 text-sm font-semibold text-forest">{{ item.price|money }}</p>
+    <p class="mt-1 truncate text-xs text-muted">{{ item.category.name }}</p>
+    {% if item.is_removed %}
+      <span class="badge badge-danger mt-2">Removed by moderators</span>
+    {% endif %}
+  </div>
+</a>

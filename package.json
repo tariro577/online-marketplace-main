@@ -1,0 +1,12 @@
+{
+  "name": "passage",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./Puddle/assets/css/input.css -o ./Puddle/static_src/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./Puddle/assets/css/input.css -o ./Puddle/static_src/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "tailwindcss": "^4.0.0"
+  }
+}

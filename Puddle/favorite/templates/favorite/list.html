@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Saved items{% endblock %}
+
+{% block content %}
+<h1 class="font-display text-h2 text-ink md:text-h1">Saved items</h1>
+
+{% if favorites %}
+  <ul class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+    {% for favorite in favorites %}
+      <li class="flex flex-col gap-2">
+        {% include "components/_item_card.html" with item=favorite.item %}
+        <form action="{% url 'favorite:toggle' favorite.item.id %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'favorite:list' %}">
+          <button type="submit" class="btn btn-secondary btn-sm w-full" aria-label="Remove {{ favorite.item.name }} from saved items">Remove</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty-state mt-6">
+    <p class="font-display text-h3 text-ink">Nothing saved yet</p>
+    <p class="mt-2 text-sm text-muted">Save any listing to keep it here for later.</p>
+    <a href="{% url 'item:items' %}" class="btn btn-primary mt-6">Browse items</a>
+  </div>
+{% endif %}
+{% endblock %}

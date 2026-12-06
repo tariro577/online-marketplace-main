@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>{% block title %}{% endblock %} | Passage</title>
+    <meta name="description" content="Passage is a peer-to-peer marketplace for buying and selling good things, with real-time chat and secure Stripe checkout.">
+    <meta name="theme-color" content="#1E3A32">
+
+    <link rel="icon" href="{% static 'brand/favicon.svg' %}" type="image/svg+xml">
+    <link rel="icon" href="{% static 'brand/favicon.ico' %}" sizes="any">
+    <link rel="apple-touch-icon" href="{% static 'brand/apple-touch-icon.png' %}">
+    <link rel="manifest" href="{% static 'brand/site.webmanifest' %}">
+
+    <link rel="preload" href="{% static 'fonts/InterVariable.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/InstrumentSerif-Regular.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Passage">
+    <meta property="og:title" content="Passage — Good things, moving on.">
+    <meta property="og:description" content="A peer-to-peer marketplace for buying and selling good things, with real-time chat and secure Stripe checkout.">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'brand/og-image.png' %}">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Passage — Good things, moving on.">
+    <meta name="twitter:description" content="A peer-to-peer marketplace for buying and selling good things.">
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'brand/og-image.png' %}">
+
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="min-h-screen bg-paper font-sans text-ink antialiased">
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    {% include "components/_nav.html" %}
+    {% include "components/_mobile_nav.html" %}
+    {% include "components/_messages.html" %}
+
+    <main id="main" class="mx-auto w-full max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:pb-10 lg:pt-8">
+      {% block content %}{% endblock %}
+    </main>
+
+    {% include "components/_footer.html" %}
+
+    <script src="{% static 'js/app.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

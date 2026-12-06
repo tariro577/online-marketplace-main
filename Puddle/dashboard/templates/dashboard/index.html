@@ -1,0 +1,99 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <h1 class="font-display text-h2 text-ink md:text-h1">Dashboard</h1>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'item:new' %}" class="btn btn-primary">New listing</a>
+    <a href="{% url 'dashboard:sold_items' %}" class="btn btn-secondary">Sold items</a>
+  </div>
+</div>
+
+<section class="card mt-6 p-5 sm:p-6" aria-labelledby="payouts-heading">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="payouts-heading" class="font-display text-h3 text-ink">Payouts</h2>
+    {% if seller_account and seller_account.transfers_active %}
+      <span class="badge badge-success">Payouts active</span>
+    {% elif seller_account %}
+      <span class="badge badge-neutral">Setup unfinished</span>
+    {% else %}
+      <span class="badge badge-neutral">Not connected</span>
+    {% endif %}
+  </div>
+
+  {% if seller_account and seller_account.transfers_active %}
+    <form action="{% url 'payment:connect_dashboard' %}" method="post" class="mt-4">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary">Open Stripe dashboard</button>
+    </form>
+  {% else %}
+    <p class="mt-2 text-sm text-muted">
+      {% if seller_account %}
+        Your Stripe setup isn't finished yet. Buyers can't purchase your items until it is.
+      {% else %}
+        Connect a Stripe account so buyers can purchase your items and you get paid.
+      {% endif %}
+    </p>
+    <form action="{% url 'payment:connect_start' %}" method="post" class="mt-4">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">
+        {% if seller_account %}Finish Stripe setup{% else %}Connect Stripe to get paid{% endif %}
+      </button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="mt-10" aria-labelledby="listings-heading">
+  <h2 id="listings-heading" class="font-display text-h3 text-ink">My listings</h2>
+  {% if items %}
+    <ul class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+      {% for item in items %}
+        <li>{% include "components/_item_card.html" %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state mt-4">
+      <p class="font-display text-h3 text-ink">No listings yet</p>
+      <p class="mt-2 text-sm text-muted">List something you'd like to sell and it will show up here.</p>
+      <a href="{% url 'item:new' %}" class="btn btn-primary mt-6">New listing</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="mt-10" aria-labelledby="reviews-heading">
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <h2 id="reviews-heading" class="font-display text-h3 text-ink">My reviews</h2>
+    {% if seller_rating.count %}
+      <p class="text-sm text-muted">
+        <span aria-hidden="true" class="text-coral">&#9733;</span>
+        {{ seller_rating.avg|floatformat:1 }} out of 5 ({{ seller_rating.count }} review{{ seller_rating.count|pluralize }})
+      </p>
+    {% endif %}
+  </div>
+
+  {% if reviews %}
+    <ul class="mt-4 space-y-3">
+      {% for review in reviews %}
+        <li class="card p-4">
+          <p class="text-sm text-ink">
+            <span aria-hidden="true"><span class="text-coral">&#9733;</span> {{ review.rating }}/5</span>
+            <span class="sr-only">Rated {{ review.rating }} out of 5</span>
+            <span class="font-medium">by {{ review.reviewer.username }}</span>
+            <span class="text-muted">&middot; <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"M j, Y" }}</time></span>
+          </p>
+          {% if review.comment %}
+            <p class="mt-2 break-words text-sm text-ink-secondary">{{ review.comment }}</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state mt-4">
+      <p class="font-display text-h3 text-ink">No reviews yet</p>
+      <p class="mt-2 text-sm text-muted">No one has reviewed you yet.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

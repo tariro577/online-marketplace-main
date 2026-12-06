@@ -1,0 +1,49 @@
+{% load static %}
+<footer class="mt-16 border-t border-line bg-paper-raised pb-28 lg:pb-0">
+  <div class="mx-auto grid max-w-[1200px] gap-10 px-6 py-14 md:grid-cols-4">
+    <div class="md:col-span-2">
+      <a href="/" class="flex items-center gap-2.5" aria-label="Passage home">
+        <img src="{% static 'brand/passage-mark.svg' %}" alt="" class="h-9 w-9">
+        <span class="font-display text-[1.7rem] leading-none tracking-tight text-forest">passage<span class="text-coral">.</span></span>
+      </a>
+      <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+        A peer-to-peer marketplace for good things, with real-time chat, secure
+        Stripe checkout, and seller payouts in one place.
+      </p>
+      <p class="mt-4 font-display text-xl text-forest">Good things, moving on.</p>
+    </div>
+
+    <div>
+      <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Browse</h2>
+      <ul class="mt-4 space-y-2.5 text-sm">
+        <li><a href="{% url 'item:items' %}" class="text-ink-secondary transition hover:text-forest">All items</a></li>
+        <li><a href="{% url 'item:new' %}" class="text-ink-secondary transition hover:text-forest">Sell an item</a></li>
+        {% if request.user.is_authenticated %}
+          <li><a href="{% url 'favorite:list' %}" class="text-ink-secondary transition hover:text-forest">Saved items</a></li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Account</h2>
+      <ul class="mt-4 space-y-2.5 text-sm">
+        {% if request.user.is_authenticated %}
+          <li><a href="{% url 'dashboard:index' %}" class="text-ink-secondary transition hover:text-forest">Dashboard</a></li>
+          <li><a href="{% url 'orders:history' %}" class="text-ink-secondary transition hover:text-forest">Orders</a></li>
+          <li><a href="{% url 'conversation:inbox' %}" class="text-ink-secondary transition hover:text-forest">Inbox</a></li>
+          <li><a href="{% url 'notification:list' %}" class="text-ink-secondary transition hover:text-forest">Notifications</a></li>
+        {% else %}
+          <li><a href="{% url 'core:login' %}" class="text-ink-secondary transition hover:text-forest">Log in</a></li>
+          <li><a href="{% url 'core:signup' %}" class="text-ink-secondary transition hover:text-forest">Sign up</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-line">
+    <div class="mx-auto flex max-w-[1200px] flex-col gap-2 px-6 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>&copy; {% now "Y" %} Passage. All rights reserved.</p>
+      <p>Built with Django, Stripe, and Channels.</p>
+    </div>
+  </div>
+</footer>

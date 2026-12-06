@@ -1,0 +1,106 @@
+services:
+
+  db:
+    image: postgres:16.2
+    restart: always
+    volumes:
+      - ./data/db:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+  
+  cache:
+    image: redis:7.2.4
+    restart: always
+    volumes:
+      - ./data/cache:/data
+  
+  web:
+    build: .
+    command: ["./wait-for-it.sh", "db:5432", "--",
+              "sh", "-c",
+              "python /code/Puddle/manage.py collectstatic --noinput && uwsgi --ini /code/config/uwsgi/uwsgi.ini"]
+    restart: always
+    volumes:
+      - .:/code
+    environment:
+      - DJANGO_SETTINGS_MODULE=django_project.settings.prod
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres  
+    depends_on:
+      - db
+      - cache
+
+  nginx:
+    image: nginx:1.25.5
+    restart: always
+    volumes:
+      - ./config/nginx:/etc/nginx/templates
+      - .:/code
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      default:
+        # lets stripe-cli reach Django through nginx with an allowed host
+        aliases:
+          - alizon.com
+
+  rabbitmq:
+    image: rabbitmq:3.13.1-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    restart: always
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  daphne:
+    build: .
+    working_dir: /code/Puddle/
+    command: ["../wait-for-it.sh", "db:5432", "--",
+              "daphne", "-b", "0.0.0.0", "-p", "9001",
+              "django_project.asgi:application"]
+    restart: always
+    volumes:
+      - .:/code
+    environment:
+      - DJANGO_SETTINGS_MODULE=django_project.settings.prod
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres 
+    depends_on:
+      - db
+      - cache
+
+  stripe-cli:
+    image: stripe/stripe-cli
+    container_name: stripe-cli
+    command: "listen --api-key ${STRIPE_SECRET_KEY} --device-name ${STRIPE_DEVICE_NAME} --skip-verify --forward-to https://alizon.com/payment/webhook/ --forward-connect-to https://alizon.com/payment/webhook/connect/"
+    env_file:
+      - .env
+    restart: always
+      
+  celery:
+    build: .
+    working_dir: /code/Puddle/
+    command: ["../wait-for-it.sh", "rabbitmq:5672", "--",
+              "python", "-m", "celery", "-A", "django_project", 
+              "worker", "--pool=solo", "-l", "info"]
+    restart: always
+    volumes:
+      - .:/code
+    environment:
+      - DJANGO_SETTINGS_MODULE=django_project.settings.prod
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
